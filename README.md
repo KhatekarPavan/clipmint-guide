@@ -113,3 +113,5 @@ Or press `Ctrl + C` in both terminal windows.
 - Never commit API keys, secrets, cookies, or personal tokens to any repository.
 - Third-party OAuth integrations (such as Netlify or Render) never receive your GitHub password and can be revoked anytime from **GitHub -> Settings -> Applications**.
 - Only download content you own, have explicit permission to save, or that is licensed under Creative Commons / public domain. Always respect platform Terms of Service.
+
+
