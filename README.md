@@ -1,42 +1,42 @@
-# ClipMint — Complete Free YouTube Converter Build & Setup Guide
+# ClipMint — Free YouTube Converter Architecture & Setup Guide
 
-A step-by-step, **100% Free (₹0)** guide documenting how we built, designed, deployed, and troubleshot **ClipMint** — a clean, ad-free YouTube to MP4, MP3 & HD Thumbnail web studio with English + मराठी support.
+A step-by-step, **100% Free ($0)** guide documenting how to build, design, deploy, and troubleshoot **ClipMint** — a clean, ad-free YouTube to MP4, MP3 & HD Thumbnail web studio.
 
-> **Important:** This repository contains documentation, architecture notes, troubleshooting steps, and helper scripts only. The app source code can remain safely in your **Private** repository.
+> **Privacy & Security Notice:** This public repository contains documentation, architecture notes, troubleshooting steps, and generic helper scripts only. It contains **zero API keys, tokens, passwords, emails, or personal URLs**. Application source code is kept in a separate private repository.
 
 ---
 
-## 🏗️ Architecture (How It Works)
+## Architecture Overview
 
 ```mermaid
 flowchart LR
-    U["User (Phone / PC)"] --> F["Netlify Frontend\n(24/7 Free Static Hosting)"]
-    F -->|"Metadata Preview & Thumbnails"| YT1["YouTube oEmbed / i.ytimg.com\n(No Backend Needed)"]
+    U["User (Phone / Desktop)"] --> F["Static Frontend\n(Netlify Free Tier - 24/7)"]
+    F -->|"Metadata Preview & Thumbnails"| YT1["YouTube oEmbed / Thumbnail CDN\n(No Backend Needed)"]
     F -->|"MP4 / MP3 Download"| T["Cloudflare Tunnel\n(Free HTTPS Bridge)"]
-    T --> B["FastAPI + yt-dlp + ffmpeg\n(Runs on Home PC)"]
-    B --> YT2["YouTube\n(Residential Home IP = No Bot Check)"]
+    T --> B["FastAPI + yt-dlp + ffmpeg\n(Local Home PC)"]
+    B --> YT2["YouTube\n(Residential IP - No Bot Check)"]
 ```
 
 ### What Stays Online vs What Stops?
 
 | Component | Where It Runs | Cost | When Your PC Is OFF |
 | --- | --- | --- | --- |
-| **Frontend UI** (`index.html`, `styles.css`, `app.js`) | Netlify Free Starter | ₹0 | ✅ **Stays LIVE 24/7** |
-| **Video Preview & Info (`oEmbed`)** | User's Browser | ₹0 | ✅ **Works 24/7** |
-| **HD Thumbnail Downloads** | User's Browser | ₹0 | ✅ **Works 24/7** |
-| **MP4 / MP3 Conversion (`uvicorn` + `yt-dlp` + `ffmpeg`)** | Your PC (via Cloudflare Tunnel) | ₹0 | ⏸️ **Paused until PC & scripts start** |
-| **Cloud Backend Backup (Render Docker)** | Render Free Web Service | ₹0 | 💤 Sleeps after 15m; often blocked by YouTube bot-check |
+| **Frontend UI** (`index.html`, `styles.css`, `app.js`) | Netlify Free Starter | $0 | Stays live 24/7 |
+| **Video Preview & Info (`oEmbed`)** | User's Browser | $0 | Works 24/7 |
+| **HD Thumbnail Downloads** | User's Browser | $0 | Works 24/7 |
+| **MP4 / MP3 Conversion (`uvicorn` + `yt-dlp` + `ffmpeg`)** | Your PC (via Cloudflare Tunnel) | $0 | Paused until scripts are started |
+| **Cloud Backend Option (Render Docker)** | Render Free Web Service | $0 | Sleeps after 15m; datacenter IPs are often rate-limited by YouTube |
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```text
 clipmint-guide/
-├── README.md                        # Complete step-by-step overview & quickstart (Marathi + English)
+├── README.md                        # Complete architecture, workflow & quickstart (English)
 ├── docs/
-│   ├── DEPLOY_STEPS.md              # Exact build & free deployment steps performed
-│   └── TROUBLESHOOTING.md           # Every error we hit & how we fixed it
+│   ├── DEPLOY_STEPS.md              # Step-by-step free build & deployment instructions
+│   └── TROUBLESHOOTING.md           # Real errors encountered & proven fixes
 └── scripts/
     ├── start-clipmint-backend.ps1   # 1-click launcher (FastAPI + Cloudflare Tunnel)
     └── stop-clipmint-backend.ps1    # 1-click stopper (stops both services cleanly)
@@ -44,73 +44,72 @@ clipmint-guide/
 
 ---
 
-## ✅ आपण केलेल्या सर्व पायऱ्या (Summary of What We Did)
+## Summary of Build Steps
 
-1. **Frontend तयार केले:** `index.html`, `styles.css`, `app.js` — pure HTML/CSS/JS (no build step, super fast).
-2. **2035 पॉश UI डिझाईन:** Floating glass header, aurora mesh backdrop, Dark/Light theme toggle, आणि **English ↔ मराठी** भाषा स्विच.
-3. **SEO आणि शेअरिंग Upgrades:** Meta description, keywords, Open Graph (WhatsApp/Telegram/Facebook preview), Twitter Card, JSON-LD (`WebApplication`), `robots.txt`, आणि `manifest.json` (PWA).
-4. **Backend तयार केले:** Python `FastAPI` + `yt-dlp` + `ffmpeg` (`/api/health`, `/api/info`, `/api/download`) आणि `Dockerfile`.
-5. **Private GitHub Repo:** मूळ कोड सुरक्षित ठेवण्यासाठी **Private** repository मध्ये अपलोड केला.
-6. **Netlify वर मोफत Live:** `clipmint-yt.zip` द्वारे **Netlify Drop (Free Starter)** वर पब्लिश केले — कोणतेही कार्ड नाही, ₹0 खर्च.
-7. **Render.com Free Docker Deploy:** `backend/` फोल्डर Render वर Free (`$0/month`) प्लॅनवर डिप्लॉय केले — पण टेस्ट करताना YouTube चा `Sign in to confirm you're not a bot` एरर आला.
-8. **Root Cause शोधून Fix केले:** तीच YouTube Short लिंक घरच्या PC वरच्या इंटरनेटवरून चालवून तपासली — ती एका सेकंदात चालली! त्यामुळे **Render चा datacenter IP ब्लॉक झाल्याचे** सिद्ध झाले.
-9. **Cloudflare Tunnel (`cloudflared`) लावला:** मोफत `cloudflared` इन्स्टॉल करून घरच्या बॅकएंडला सुरक्षित `https://*.trycloudflare.com` लिंकने Netlify साईटला जोडले — कोणताही bot-check एरर नाही!
-10. **Status Pill Polish केले:** टेक्निकल वाक्याऐवजी `Free · No Ads · Ready to Convert` / `मोफत · जाहिरातमुक्त · डाउनलोडसाठी तयार` असे स्वच्छ लेबल लावले.
+1. **Static Frontend:** Created `index.html`, `styles.css`, and `app.js` using pure HTML, CSS, and JavaScript (zero build step, fast load time).
+2. **Modern UI Design:** Added a floating glass header, subtle aurora backdrop, Dark/Light theme toggle, and responsive mobile layout.
+3. **SEO & Sharing Metadata:** Added meta description, keywords, Open Graph tags, Twitter Card tags, JSON-LD (`WebApplication`), `robots.txt`, and `manifest.json` (PWA support).
+4. **Backend Service:** Built a Python `FastAPI` + `yt-dlp` + `ffmpeg` server with `/api/health`, `/api/info`, and `/api/download`, plus a `Dockerfile`.
+5. **Private Source Repository:** Kept all application source code in a private GitHub repository.
+6. **Free Static Hosting:** Published the frontend using **Netlify Drop (Free Starter)** — zero credit card required.
+7. **Cloud Backend Evaluation:** Deployed the Docker backend on **Render.com (Free)** and discovered that YouTube blocks shared datacenter IPs with `Sign in to confirm you're not a bot`.
+8. **Root Cause Verification:** Tested the exact same video URL from a residential home IP using `yt-dlp` — it resolved instantly with zero bot-check errors.
+9. **Cloudflare Tunnel Fix:** Installed `cloudflared` and bridged the local backend over a free `https://<your-tunnel>.trycloudflare.com` URL connected to the Netlify frontend.
+10. **UI Polish:** Replaced developer status text with clean user-facing copy (`Free · No Ads · Ready to Convert`).
 
 ---
 
-## ▶️ बॅकएंड कसा चालू करायचा (Start) आणि बंद करायचा (Stop)?
+## How to Start & Stop Backend Services
 
-### 1. चालू करण्यासाठी (Start)
-PowerShell मध्ये `scripts/start-clipmint-backend.ps1` चालवा:
+### Start (Enable MP4 / MP3 Downloads)
+Run `scripts/start-clipmint-backend.ps1` in PowerShell:
 ```powershell
 .\scripts\start-clipmint-backend.ps1
 ```
-- पहिल्या टर्मिनलमध्ये **FastAPI (`uvicorn`)** `http://127.0.0.1:8000` वर सुरू होईल.
-- दुसऱ्या टर्मिनलमध्ये **Cloudflare Tunnel (`cloudflared`)** सुरू होईल आणि तुम्हाला `https://<random>.trycloudflare.com` अशी लिंक दिसेल.
-- ती लिंक बदलल्यास वेबसाईटच्या **⚙️ Settings → Backend URL** मध्ये पेस्ट करून **Test Connection → Save** करा (किंवा `app.js` मध्ये `DEFAULT_API_URL` अपडेट करून Netlify वर पुन्हा drop करा).
+- Starts **FastAPI (`uvicorn`)** on `http://127.0.0.1:8000`.
+- Starts **Cloudflare Tunnel (`cloudflared`)** and prints a free `https://<random>.trycloudflare.com` URL.
+- If the generated tunnel URL changes after a restart, paste the new URL into your site's **Settings -> Backend URL -> Test Connection -> Save** (or update `DEFAULT_API_URL` in `app.js` and redeploy).
 
-### 2. बंद करण्यासाठी (Stop)
-जेव्हा तुम्हाला सर्व्हिस बंद करायची असेल:
+### Stop (Turn Off Background Services)
+Run `scripts/stop-clipmint-backend.ps1` in PowerShell:
 ```powershell
 .\scripts\stop-clipmint-backend.ps1
 ```
-किंवा दोन्ही टर्मिनल विंडोजमध्ये `Ctrl + C` दाबून विंडो बंद करा.
+Or press `Ctrl + C` in both terminal windows.
 
-> **बंद केल्यावर काय होते?**
-> - तुमच्या PC वर कोणताही बॅकग्राउंड प्रोसेस किंवा CPU/RAM वापर राहणार नाही.
-> - तुमची **Netlify वेबसाईट तशीच लाईव्ह राहील** (प्रिव्ह्यू व HD थंबनेल डाउनलोड चालू राहतात).
-> - पुन्हा **MP4 / MP3 डाउनलोड** हवे तेव्हा फक्त `start-clipmint-backend.ps1` चालवा.
-
----
-
-## 💰 मोफत (₹0) चेकलिस्ट
-
-- **GitHub:** Free Plan (Private code repo + Public guide repo) — **₹0**
-- **Netlify:** Free Starter Plan (no credit card required) — **₹0**
-- **Render.com:** Free Web Service (no credit card required) — **₹0**
-- **Cloudflare Tunnel (`cloudflared`):** Quick Tunnel (no credit card required) — **₹0**
+**What happens when stopped?**
+- All local background processes stop immediately (zero CPU/RAM usage).
+- The static Netlify frontend remains online 24/7 (video previews and HD thumbnail downloads keep working).
+- Re-run `start-clipmint-backend.ps1` anytime you want MP4/MP3 conversion active again.
 
 ---
 
-## 🚀 SEO आणि लोकांपर्यंत पोहोचवण्याचे मार्ग
+## Free-Tier Checklist ($0 Total)
 
-1. **Google Search Console:** तुमची लाईव्ह `https://<your-site>.netlify.app` लिंक **URL prefix** मध्ये जोडा आणि HTML meta tag ने verify करा.
-2. **Reels / Shorts डेमो:** 15–20 सेकंदाचा *"Ads शिवाय YouTube व्हिडिओ / MP3 / HD थंबनेल डाउनलोड करा!"* असा डेमो बनवा आणि बायोमध्ये लिंक द्या.
-3. **WhatsApp / Telegram ग्रुप्स:** जाहिरातमुक्त व मराठी+इंग्रजी टूल म्हणून शेअर करा.
-4. **चांगले फ्री नाव:** Netlify → **Project configuration → Change project name** मधून मोफत कस्टम `.netlify.app` नाव ठेवा.
-
----
-
-## 📚 अधिक माहितीसाठी
-
-- [docs/DEPLOY_STEPS.md](docs/DEPLOY_STEPS.md) — सुरुवातीपासून शेवटपर्यंत सर्व कमांड्स व डिप्लॉय पायऱ्या
-- [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) — आलेले सर्व एरर आणि त्यांचे खरे उपाय
+- **GitHub:** Free plan (private code repo + public guide repo) — **$0**
+- **Netlify:** Free Starter plan (no credit card required) — **$0**
+- **Render.com:** Free Web Service (no credit card required) — **$0**
+- **Cloudflare Tunnel (`cloudflared`):** Quick Tunnel (no credit card required) — **$0**
 
 ---
 
-## 🔒 कायदेशीर आणि सुरक्षा सूचना
+## Discoverability & SEO Tips
 
-- **कधीही पासवर्ड / API key / tokens GitHub मध्ये टाकू नका.**
-- OAuth परमिशन देताना (Netlify / Render) तुमचा GitHub पासवर्ड त्यांना मिळत नाही; फक्त निवडलेल्या repo चा read access मिळतो. कधीही **GitHub → Settings → Applications** मधून ती परमिशन काढता येते.
-- फक्त स्वतःचे, परवानगी असलेले किंवा Creative Commons / public domain व्हिडिओच डाउनलोड करा.
+1. **Google Search Console:** Submit your live `https://<your-site>.netlify.app` URL under **URL prefix** and verify with the HTML meta tag.
+2. **Short Video Demos:** Share a brief screen-recording demo highlighting ad-free video/audio preview and HD thumbnail downloads.
+3. **Custom Free Subdomain:** Rename the default Netlify project subdomain from **Project configuration -> Change project name**.
+
+---
+
+## Documentation
+
+- [docs/DEPLOY_STEPS.md](docs/DEPLOY_STEPS.md) — Exact reproducible setup & deployment commands
+- [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) — Common errors & proven fixes
+
+---
+
+## Security & Legal Notes
+
+- Never commit API keys, secrets, cookies, or personal tokens to any repository.
+- Third-party OAuth integrations (such as Netlify or Render) never receive your GitHub password and can be revoked anytime from **GitHub -> Settings -> Applications**.
+- Only download content you own, have explicit permission to save, or that is licensed under Creative Commons / public domain. Always respect platform Terms of Service.
